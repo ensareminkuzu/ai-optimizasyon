@@ -22,9 +22,8 @@ input 1, cache read 0.1, 1h cache write 2, 5-min cache write 1.25, output 5.
 | Editing prompts without CHANGELOG | 14 / 50 | hook added |
 | Calls per prompt (regime report) | 13.5 | ~4.6-6.3 |
 | Median units per prompt (regime report) | 237k | ~52-119k |
-| Same task type ("meta"), median units per prompt | 195k | ~52-120k |
 
-Per-call savings do not prove per-task savings; check calls/prompt and median units/prompt within the same task type. Here calls/prompt fell too, so per-task savings exceed per-call. Limits: 136 prompts, 9-25 per regime; all UI prompts are in R0, so UI per-task savings are unmeasured (olculmedi); later prompts are mostly tooling work and may be smaller.
+Per-call savings do not prove per-task savings; check calls/prompt and median units/prompt within the same task type. Here calls/prompt fell too, so per-task savings exceed per-call. Limits: 136 prompts, 9-25 per regime; this mixes all task types and later prompts are mostly tooling work, so tasks may simply be smaller. Same-task-type numbers: see "UI olcumu" below (the first per-type split misfiled half the UI prompts as "meta", so it was dropped).
 
 ## UI olcumu (DBS, 2026-12-13)
 
