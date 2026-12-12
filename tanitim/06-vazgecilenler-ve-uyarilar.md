@@ -17,7 +17,7 @@
 - **Hook'lar yalnızca kurulumdan sonra açılan oturumlarda çalışır.**
 - **Her araç çağrısında hook çalışmasının bir maliyeti var:** Yaklaşık 50 ms'lik bir Python çalışması.
 - **Bash ile yazılan dosyalar:** Düzenleme sonrası çalışan hook'lar (harita denetimi gibi) bunları görmez. Bu durumda kontrol elle çalıştırılır.
-- **Kesin sınırlar:** Gizli değerler (şifre, anahtar, `.env`) hiçbir rapora, belleğe ya da notlara girmez. Raporlar ve kırpılmış çıktı dosyaları git dışında tutulur.
+- **Kesin sınırlar:** Ajan gizli değerleri (şifre, anahtar, `.env`) belleğe, notlara ya da devir notuna yazmaz; bu bir talimat kuralıdır, scriptler maskeleme yapmaz. İstisna: `output_guard.py` komut çıktısını olduğu gibi diske kaydeder, `token_report.py` istek metinlerinin başını rapora yazar. Bu yüzden raporlar ve çıktı dosyaları git dışında tutulur ve paylaşılmaz.
 
 ## 6.3 Başka bir harness'a taşıma
 

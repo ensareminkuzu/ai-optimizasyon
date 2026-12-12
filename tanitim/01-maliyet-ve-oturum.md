@@ -2,7 +2,7 @@
 
 ## 1.1 Token maliyeti nasıl oluşur?
 
-Ajanla yapılan her işlem bir **API çağrısıdır**. Bir dosya okumak, komut çalıştırmak ya da cevap yazmak birer çağrıdır; tek bir isteğin içinde 5-80 çağrı olabilir. Her çağrıda model **konuşmanın tamamını** baştan okur: sistem talimatları, araç tanımları, o ana kadarki tüm mesajlar ve araç çıktıları.
+Ajanın her adımı bir **API (model) çağrısıdır**: model bir cevap üretir, bu cevapta bir ya da birkaç araç kullanımı (dosya okuma, komut) olabilir, sonuçlar bir sonraki çağrıya girer. Birbirinden bağımsız araçlar tek çağrıda paralel kullanılabilir; bu yüzden araç sayısı ile çağrı sayısı aynı şey değildir. Tek bir isteğin içinde 5-80 çağrı olabilir. Her çağrıda model **konuşmanın tamamını** baştan okur: sistem talimatları, araç tanımları, o ana kadarki tüm mesajlar ve araç çıktıları.
 
 Prompt caching sayesinde daha önce okunmuş kısım ucuza okunur, ama bedava değildir. Anthropic fiyat yapısındaki göreli ağırlıklar (girdi = 1):
 

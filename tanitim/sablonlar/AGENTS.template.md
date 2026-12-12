@@ -31,7 +31,7 @@ Before working on this project:
 
 Every call re-reads the whole conversation, so every line that enters context is paid again on every later call.
 
-- Reading: find the spot with `rg -n` first, then read only that line range. Run independent reads in parallel. Do not re-read a file to verify an edit.
+- Reading: find the spot with `rg -n` first, then read only that line range. Run independent reads in parallel. Do not re-read a whole file just to confirm an edit applied (a failed edit errors); to check the result, look at `git diff` or the changed line range, and verify behavior with tests.
 - Broad sweeps (many files, "where is this used") go to the `Explore` sub-agent (cheap model); only the result returns.
 - Output: trim with `| tail -n 30`, `| head`, `rg`. Tests: `--filter` first, then the full suite once; report only summary lines.
 - Writing: small changes with `Edit`; whole-file `Write` only for new or mostly-changed files.

@@ -44,7 +44,7 @@ Hepsi kural dosyasında (`AGENTS.md`) kısa maddeler halinde duruyor:
 
 - **Önce ara, sonra satır aralığı oku.** `rg -n "kelime"` ile yeri bul, sonra yalnızca o satır aralığını oku. 2000 satırlık bir dosyayı baştan sona okumak yerine 40 satır.
 - **Bağımsız okumaları paralel yap.** Birbirine bağlı olmayan okumalar tek mesajda ya da tek komutta birleştirilir. Her ayrı çağrı tüm bağlamı yeniden okutur.
-- **Aynı dosyayı yeniden okuma.** Düzenleme aracı başarısız olursa hata verir, yani doğrulamak için yeniden okumak gereksiz.
+- **Aynı dosyayı baştan yeniden okuma.** Düzenleme aracı başarısız olursa hata verir, yani düzenlemenin uygulandığını görmek için dosyayı baştan okumak gereksiz. Sonucu kontrol etmek gerekiyorsa `git diff` ya da değişen satır aralığı yeterli; davranışın doğruluğunu testler gösterir.
 - **Yasak klasörler:** Bağımlılık klasörleri (`vendor/`, `node_modules/`), cache ve build klasörleri.
 - **Koşullu okumalar:** Log dosyaları yalnızca hata ayıklarken okunur. Veritabanı dosyası yalnızca içeriği gerekiyorsa okunur. `.env` gerekmedikçe okunmaz ve içindeki gizli değerler kullanıcıya asla aktarılmaz.
 - **Değişiklik kaydı geçmiş bilgisidir.** `CHANGELOG.md` görev gerektirmedikçe okunmaz.

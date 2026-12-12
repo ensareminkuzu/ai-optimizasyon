@@ -45,7 +45,34 @@ Bunun çalışması için araç değişiklikleri ayrı commit'lerle (`chore:`/`d
 | Önlenebilir yeniden keşfin toplam maliyetteki payı | - | ~%1-1.5 (harita sayesinde düşük) |
 | Değişiklik kaydı olmayan düzenleme istekleri | 50'de 14 | hook eklendi |
 
-**Dikkat: bu tablo çağrı başına.** Çağrı başına maliyetin düşmesi, iş başına maliyetin aynı oranda düştüğünü kanıtlamaz. Eskiden 10 çağrıda biten bir iş artık 16 çağrıda bitiyorsa kazanç kaybolur. Dönem karşılaştırması istek başına çağrı sayısını da hesaplıyor ama bu tabloda yer almıyor. Kendi ölçümünde **istek (iş) başına toplam birimi** de karşılaştır; asıl hedef bu. Ham ölçüm verisi proje kayıtlarına bağlı olduğu için klasörde paylaşılmadı.
+**Dikkat: bu tablo çağrı başına.** Çağrı başına maliyetin düşmesi, iş başına maliyetin aynı oranda düştüğünü kanıtlamaz. Eskiden 10 çağrıda biten bir iş artık 16 çağrıda bitiyorsa kazanç kaybolur. Kendi ölçümünde **istek (iş) başına toplam birimi** de karşılaştır; asıl hedef bu. Ham ölçüm verisi proje kayıtlarına bağlı olduğu için klasörde paylaşılmadı.
+
+Dönem karşılaştırmasının iş başına sonuçları (tüm istekler, 136 istek):
+
+| Metrik | Önce | Sonra |
+| --- | --- | --- |
+| İstek başına çağrı | 13.5 | ~4.6-6.3 |
+| İstek başına medyan birim | 237k | ~52-119k |
+
+İstek başına çağrı sayısı da düştüğü için iş başına kazanç çağrı başına kazançtan büyük. Ama bu tablo tüm iş türlerini karıştırıyor; sonraki isteklerin çoğu araç ayarı olduğu için işler küçülmüş de olabilir. Bu yüzden aynı iş türünde ayrıca ölçüldü.
+
+### Arayüz işleri (aynı iş türü, ~20 gerçek arayüz işinden sonra)
+
+Kurallardan önceki dönem ile son dönem (harita denetimi ve değişiklik kaydı hook'larından sonra) karşılaştırması:
+
+| Metrik (arayüz işleri) | Önce (15 istek, 358 çağrı) | Sonra (31 istek, 385 çağrı) |
+| --- | --- | --- |
+| Çağrı başına birim | 36.2k | 20.4k (-%44) |
+| Ortalama bağlam | 253k | 116k (-%54) |
+| İstek başına çağrı | 23.9 | 12.4 |
+| İstek başına medyan birim | 659k | 154k (-%77) |
+
+- Cache yazma payı arttı (%15.6 → %25.8), çünkü oturumlar daha sık bölündü. Yine de net kazanç.
+- İş büyüklükleri dönemler arasında farklı, bu yüzden en güvenli rakam çağrı başına olan (-%44). İş başına düşüş (-%77) yön olarak doğru ama kesin oran değil.
+
+### İş türü sınıflandırmasına dikkat
+
+İlk ölçümde arayüz isteklerinin yarısı yanlışlıkla "meta" (kural/araç işi) sayılmıştı ve arayüz işlerinin kurallardan sonra hiç olmadığı sanılmıştı. Sebep: iş türü, istek metnindeki ilk eşleşen anahtar kelimeyle belirleniyordu. Tek başına "oturum" ya da "commit" kelimesi, ya da devir notunda geçen `AGENTS.md`/`CHANGELOG` adları isteği yanlış türe atıyordu. Düzeltme: her türün kaç farklı anahtar kelimeyle eşleştiğini sayıp en yükseğini seçmek.
 
 ## 5.4 Ölçüm alışkanlıkları
 
@@ -53,3 +80,5 @@ Bunun çalışması için araç değişiklikleri ayrı commit'lerle (`chore:`/`d
 - Yalnızca tahmin edilen etkiyi "ölçülmedi" diye işaretle. Örnek: "İngilizce talimat ~%25 daha az token (tahmin)".
 - Sabit yükü (yeni oturumun ilk çağrısındaki bağlam) her yeni eklentiden sonra kontrol et.
 - Tahmin ve gerçek çağrı sayısı tablosuna bakarak iş büyüklüğü tablosunu güncelle.
+- Çağrı başına rakamların yanında **iş başına** rakamları da (istek başına çağrı, istek başına medyan birim) iş türüne göre raporla.
+- İş türüne göre rakamlara güvenmeden önce istekleri türleriyle listeleyip birkaçını gözle kontrol et. Anahtar kelimeyle sınıflandırma kolayca yanılır.

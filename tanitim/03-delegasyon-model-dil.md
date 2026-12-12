@@ -66,5 +66,5 @@ Bu projede kullanılmayan bağlayıcılar (örneğin doküman servisi) da kapat�
 - **Neden eklenti değil:** Bkz. `06`. Hafıza eklentileri her oturuma 2-6k token ekliyordu.
 
 Bellekte duran iki örnek kural, kullanıcı geri bildiriminden geldi:
-- **Tasarım onayı:** Arayüz işlerinde 3 versiyon sunulur, onay alınmadan kod yazılmaz.
+- **Tasarım onayı:** Yeni ekranda ya da büyük yeniden tasarımda 3 versiyon sunulur, onay alınmadan kod yazılmaz (küçük düzeltmeler hariç, bkz. `04` 4.4).
 - **Skill kabul kuralı:** Bkz. `04`.

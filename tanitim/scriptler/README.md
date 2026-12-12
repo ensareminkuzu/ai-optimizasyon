@@ -63,5 +63,6 @@ Claude Code hook'ları için standart kütüphaneyle yazılmış Python 3 script
 - Test komutlarını tanıyan desen `bash_step()` içinde. Kendi stack'ine göre genişletebilirsin.
 - **Sınırlar:**
   - Raporlara her prompt'un ilk 160 karakteri yazılır. Raporları git dışında tut, paylaşmadan önce gözden geçir.
-  - Bir çağrıda birden fazla araç varsa çağrının maliyeti araçlar arasında eşit bölünür. Araç bazlı rakamlar yaklaşıktır, toplamlar doğrudur.
+  - Bir çağrıda birden fazla araç varsa çağrının maliyeti araçlar arasında eşit bölünür. Araç bazlı rakamlar yaklaşıktır, birim toplamları doğrudur.
+  - Dolar tutarı yalnızca fiyat oranı bilinen modeller için hesaplanır; bilinmeyenler dolar toplamına 0 olarak girer. Bu yüzden dolar toplamı olduğundan düşük görünebilir, birim toplamını esas al.
   - Transcript biçimi ve fiyat katsayıları Claude Code'a göre. Başka bir harness'ta okuyucuyu ve katsayıları uyarla.
