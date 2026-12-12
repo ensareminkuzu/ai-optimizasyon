@@ -11,6 +11,8 @@ Kodlama ajanlariyla (su an Claude Code) calisirken token tasarrufu ve kalite ici
 
 | Dosya | Icerik |
 | --- | --- |
+| `AJAN_KURULUM.md` | Rehberi yeni ortama entegre edecek ajan icin adim adim yonerge |
+| `TANITIM.md` | Arkadasa gonderilecek tek basina okunur tanitim + degerlendirme istemi |
 | `01-maliyet-modeli.md` | Token maliyetinin nasil olustugu; diger her kuralin "neden"i |
 | `02-token-tasarrufu.md` | Baglam, okuma, cikti, delegasyon, model, dil |
 | `03-kalite.md` | Talimat mimarisi, dogrulama, onay kapilari, izlenebilirlik |
@@ -24,6 +26,16 @@ Kodlama ajanlariyla (su an Claude Code) calisirken token tasarrufu ve kalite ici
 | `11-dis-kaynak-kararlari.md` | Dis kaynaklardan alinan/alinmayan kararlar |
 | `sablonlar/` | AGENTS.md, PROJECT_MAP, devir notu, Explore ajani, settings ornekleri |
 | `scriptler/` | `rehber_guard.py` (bu rehberin hatirlatici hook'u), `dbs-ornek/` (DBS hook ve olcum scriptleri) |
+
+## Kullanim senaryolari
+
+**1. Kendim sifirdan baslarken.** Yeni ajana su yazilir:
+
+```
+Bu klasor benim onceden kullandigim AI optimizasyon rehberim: <klasor yolu>. AJAN_KURULUM.md dosyasindaki adimlari uygula: ortami tani, rehberi incele, bu ortama uyan talimatlari ve yonlendirmeleri bir oneri tablosuyla sun, onayimdan sonra kendine entegre et.
+```
+
+**2. Bir arkadasa onerirken.** Yalniz `TANITIM.md` gonderilir: tek basina okunur, kisisel yol ve proje ayrintisi icermez, sonundaki "Ajanina ver" metni arkadasin ajanina "neler mantikli, neler degil" tablosu urettirir. Tanitim, rehberde onemli bir madde degisince guncellenir.
 
 ## Nasil okunur
 
@@ -52,4 +64,4 @@ Her uygulama maddesi su alanlarla yazilir (icerik Ingilizce olabilir):
 
 ## Dil
 
-Iskelet (basliklar, alan adlari, bu dosya) Turkce ve ASCII; madde icerikleri, sablonlar ve scriptler Ingilizce olabilir.
+Iskelet (basliklar, alan adlari, bu dosya) Turkce ve ASCII; madde icerikleri, sablonlar ve scriptler Ingilizce olabilir. `TANITIM.md` insan okuru icin duz Turkce (Turkce karakterli); icindeki ajan istemi Ingilizce.
