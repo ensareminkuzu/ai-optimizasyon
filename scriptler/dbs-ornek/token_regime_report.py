@@ -30,6 +30,16 @@ META = re.compile(r"token|oturum karar|yeni oturum|skill|agents\.md|project_map|
 GIT = re.compile(r"commit|push|merge|birle[sş]tir|yede[gğk]", re.I)
 BRIEF = re.compile(r"\(from the session that started this one\)", re.I)
 UI = re.compile(r"tasar(?!ruf)|sayfa|buton|versiyon|dashboard|panel|\bui\b|tema|palet|kenar|görün|renk|men[uü]|liste|form", re.I)
+# Finish-step command patterns: project helpers vs the manual commands they replace (see AGENTS.md Writing/Finish).
+PATTERNS = [
+    ("cl_helper", re.compile(r"changelog-add|changelog_add\.py")),
+    ("cl_manual", re.compile(r"CHANGELOG")),
+    ("verify", re.compile(r"composer verify|verify\.py")),
+    ("chk_manual", re.compile(r"artisan test|map-check|map_check\.py|npm run build|view:cache")),
+    ("sub_py", re.compile(r"scripts/sub\.py")),
+    ("py_edit", re.compile(r"python[^\n]*<<[\s\S]*\.replace\(")),
+]
+HELPER_OF = {"cl_manual": "cl_helper", "chk_manual": "verify", "py_edit": "sub_py"}
 HOOK_NOTES = ("UserPromptSubmit", "PostToolUse:Bash", "PostToolUse:Read")
 
 log = subprocess.run(["git", "-C", ROOT, "log", "--reverse", "--format=%cI|%h|%s", "--"] + PATHS,
@@ -95,12 +105,28 @@ for path in glob.glob(os.path.join(TDIR, "*.jsonl")):
                 last_cat = cat
             ts = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00"))
             cur = {"reg": regime_of(ts), "cat": cat, "calls": 0, "units": 0.0, "ctx": [], "cw": 0.0, "out": 0.0,
-                   "txt": re.sub(r"\s+", " ", txt)[:90]}
+                   "txt": re.sub(r"\s+", " ", txt)[:90], "pat": collections.Counter(), "finish": False}
             prompts.append(cur)
             continue
         if t != "assistant" or cur is None:
             continue
         m = d["message"]
+        for c in m.get("content") or []:  # tool calls may sit on later lines of the same message id
+            if not isinstance(c, dict) or c.get("type") != "tool_use":
+                continue
+            inp = c.get("input") or {}
+            if c.get("name") in ("Edit", "Write") and str(inp.get("file_path", "")).endswith("CHANGELOG.md"):
+                cur["pat"]["cl_manual"] += 1
+                cur["finish"] = True
+            if c.get("name") not in ("Bash", "PowerShell"):
+                continue
+            cmd = inp.get("command", "")
+            hits = {n for n, rx in PATTERNS if rx.search(cmd)}
+            hits -= {m_ for m_, h in HELPER_OF.items() if h in hits}  # a helper call is not also a manual one
+            for n in hits:
+                cur["pat"][n] += 1
+            if hits & {"cl_helper"} or ("cl_manual" in hits and re.search(r"write|<<|sed -i", cmd)):
+                cur["finish"] = True
         if m.get("id") in seen or m.get("model") == "<synthetic>":
             continue
         seen.add(m.get("id"))
@@ -156,6 +182,19 @@ def table(title, key):
 table("by regime", lambda p: p["reg"])
 table("by regime x task type", lambda p: f"{p['reg'].split(' ')[0]} {p['cat']}")
 table("by task type", lambda p: p["cat"])
+
+# Finish prompts = prompts that wrote a CHANGELOG entry. Helper adoption shows as helper > manual counts.
+print("\n== finish prompts (wrote CHANGELOG) and finish-command patterns per prompt")
+names = [n for n, _ in PATTERNS]
+print(f"{'regime':8} {'n':>3} {'med calls':>9} " + " ".join(f"{n:>10}" for n in names))
+by = collections.defaultdict(list)
+for p in prompts:
+    if p["finish"]:
+        by[p["reg"].split(" ")[0]].append(p)
+for r in sorted(by, key=lambda s: int(s[1:])):
+    ps = by[r]
+    print(f"{r:8} {len(ps):>3} {st.median(p['calls'] for p in ps):>9.0f} "
+          + " ".join(f"{sum(p['pat'][n] for p in ps) / len(ps):>10.2f}" for n in names))
 
 if LIST:
     print("\n== prompts")

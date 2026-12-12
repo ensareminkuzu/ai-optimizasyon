@@ -19,6 +19,16 @@ Ortak ilkeler:
 
 Project hook registration example: `sablonlar/settings.dbs-ornek.json` (uses `$CLAUDE_PROJECT_DIR`).
 
+## Ajan yardimci komutlari
+
+### Tekrar eden komut zincirlerini scripte cevir
+- Ne: Mine the transcripts for Bash commands the agent rewrites in every task and turn each into one short-output script: finish checks (`composer verify`: build, view:cache, test, map-check, git status), changelog insertion (`composer changelog-add`), multi-replace edits (`scripts/sub.py` heredoc).
+- Neden: In DBS, of 531 Bash calls in 21 sessions, ~100 touched CHANGELOG (peek + python heredoc + CRLF fix), ~130 were hand-built build/test/map/git chains, ~80 re-declared the same `def sub()` helper. Each costs extra calls and output tokens, and CRLF/partial-write mistakes.
+- Nasil: `scriptler/dbs-ornek/verify.py` (passing step = 1 line, failing step = last 30 lines, exit 1), `changelog_add.py` (fields as args, inserts below template, keeps EOL, rejects non-ASCII), `sub.py` (all blocks validated before any write, keeps EOL). Mention them in AGENTS.md (Writing/Finish lines, changelog rule) so new sessions use them. Find candidates with a transcript scan grouping `tool_use` Bash commands by regex and summing `tool_result` length.
+- Kanit: olculmedi (added 2026-12-13; re-run `composer token-regimes` after several tasks).
+- Bagimlilik: Genel (scripts: Proje (DBS))
+- Durum: Deneme
+
 ## Tur baslangici tespiti
 
 `changelog_guard.py` and `rehber_guard.py` find the turn start as the timestamp of the last *human* prompt in the transcript (not tool results, meta or compact-summary rows), minus 2 s slack. A file counts as changed this turn if `git status` lists it and its mtime is after turn start. Files left uncommitted from before the session are thus ignored.

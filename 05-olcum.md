@@ -38,6 +38,10 @@ After ~20 real UI tasks, re-run with the fixed classifier (R0 baseline vs R6, af
 
 Cache-write share rose (15.6% -> 25.8%) from more frequent session splits; still a net win. Task sizes differ, so per-call is the safer number.
 
+## Yardimci komut olcumu (DBS, R7 bekliyor)
+
+R7 starts with the 2026-12-13 `chore:` commit adding `composer verify`, `composer changelog-add`, `scripts/sub.py`. After 15-20 tasks, compare the report's "finish prompts" table (prompts that wrote CHANGELOG) R6 vs R7: median calls per finish prompt, and helper vs manual counts per prompt. R6 baseline: 24 finish prompts, median 12 calls, cl_manual 1.83, chk_manual 2.71, py_edit 2.21 (R6 already holds the first helper runs). Expected: finish-prompt calls -2..3, manual counts near 0, total -8..15% (olculmedi).
+
 ## Olcum aliskanligi
 
 - After each tooling change, commit it with `chore:`/`docs:` so the regime report can split before/after.
