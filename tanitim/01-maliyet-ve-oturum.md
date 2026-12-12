@@ -112,6 +112,8 @@ Session decision: ~12 calls, threshold 17 -> continue (follow-up to the current 
 
 Satırın formatı sabit, çünkü bir script (`token_report.py`) bu satırı okuyup tahmini gerçek çağrı sayısıyla karşılaştırıyor (`calibration.csv`). Böylece tahminlerin ne kadar şaştığı ölçülüyor ve iş büyüklüğü tablosu güncellenebiliyor.
 
+**Her istekte yazmak bir kalibrasyon dönemi içindir.** Satır sohbete her seferinde bir satır teknik bilgi ekliyor. İş büyüklüğü tablosu oturduktan sonra (ya da ölçüm scripti yoksa) satırı yalnızca bağlam notu geldiğinde, yani karar gerçekten önemli olduğunda yazdırmak yeterli.
+
 ### Yanlış anlaşılmaya açık bir nokta: "kapsam büyükse az çağrıda da yeni oturum önerir mi?"
 Doğrudan hayır. Karar yalnızca iki sayıya bakar: N ve eşik. Ama kapsamın etkisi dolaylı yoldan üç şekilde ortaya çıkar:
 

@@ -35,6 +35,8 @@ Ajan her çağrıda tüm konuşmayı yeniden okuyor. Bu yüzden asıl kaldıraç
 | Değişiklik yapıp kayıt düşmeyen istekler | 50'de 14 | hook ile kapandı |
 | Haritanın el ile denetlenme oranı | 22 düzenlemede 7 | her düzenlemede otomatik |
 
+Rakamlar çağrı başına; iş başına maliyetle ilgili uyarı için bkz. [05-olcum.md](05-olcum.md) 5.3.
+
 ## Hangi yöntem hangi altyapıyı ister?
 
 | Yöntem | Genel (her ajanda) | Hook ister | Alt ajan ister |

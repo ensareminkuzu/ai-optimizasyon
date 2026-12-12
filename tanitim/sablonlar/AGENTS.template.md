@@ -43,7 +43,7 @@ Every call re-reads the whole conversation, so every line that enters context is
 
 A switch to a new session costs ~<SWITCH>k units; a call costs ~0.1 x context.
 
-- At the start of every new request, write exactly one line: `Session decision: ~N calls, threshold M -> continue / new session (reason)`. N is your estimate; M comes from the `[context]` hook note (or `none`).
+- At the start of every new request, write exactly one line: `Session decision: ~N calls, threshold M -> continue / new session (reason)`. N is your estimate; M comes from the `[context]` hook note (or `none`). <Calibration phase: every request. Afterwards, or without token_report.py: only when a `[context]` note is present.>
 - Estimate N from measured task sizes: commit / small fix 3-10, single browser check 3-14, small feature + test ~22, single-screen design 15-30, multi-screen redesign 60-80.
 - N above M: propose a new session with a handoff note (`docs/SESSION_HANDOFF.md`) and get the user's approval.
 - ~40+ calls with independent parts: propose splitting into separate sessions.
@@ -74,4 +74,4 @@ After every code or doc change add a top entry to `CHANGELOG.md`: changed files,
 ## UI Work
 
 - Read only `docs/UI_SYSTEM.md` for UI work.
-- Present 3 design versions side by side; do not code before the user picks one.
+- New screen or major redesign: present 3 design versions side by side; do not code before the user picks one. Small tweaks (color, text, spacing) skip this.

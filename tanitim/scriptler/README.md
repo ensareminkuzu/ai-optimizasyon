@@ -37,6 +37,10 @@ Claude Code hook'ları için standart kütüphaneyle yazılmış Python 3 script
   - Komutta `# full-output` yorumu varsa ya da komut `outputs/` dosyasını okuyorsa kırpma yapılmaz.
   - Dosya yazılamazsa da kırpılmaz, bilgi kaybı olmaz.
 - **Diğer araçların sonucu `AGENT_OUTPUT_WARN` eşiğini aşarsa:** Yaklaşık 50 token'lık bir uyarı notu eklenir.
+- **Sınırlar:**
+  - Komut ve çıktı diske **maskelenmeden** yazılır. Çıktıda şifre ya da anahtar olabilecekse `outputs/` klasörünü git dışında tut ve paylaşma.
+  - Temizlik yalnızca scriptin kendi yazdığı `YYYYMMDD-HHMMSS-<id>.txt` dosyalarını siler. Yine de `AGENT_OUTPUT_DIR`'i yalnızca bu iş için kullanılan bir klasöre yönlendir.
+  - `updatedToolOutput` Claude Code'a özgüdür. Başka bir harness'ın hook çıktı biçimini kontrol etmeden taşıma.
 - **Sayılmayanlar:**
   - Edit/Write gibi sonucu modele gitmeyen araçlar
   - Görseller
@@ -46,7 +50,8 @@ Claude Code hook'ları için standart kütüphaneyle yazılmış Python 3 script
 - O andan sonra değiştirilmiş (mtime) ve `git status`'ta görünen dosyaları sayar.
 - Bunlar arasında `CHANGELOG.md` yoksa modeli bir kez durdurur (`decision: block`).
 - Oturum öncesinden kalan commit'lenmemiş dosyalar sayılmaz.
-- Sayılmayan yollar `SKIP_PREFIXES` listesinde.
+- Sayılmayan yollar `SKIP_PREFIXES` listesinde. Silinen dosyalar bilerek sayılmaz.
+- **Sınır:** Değişikliği kimin yaptığını değil, dosyanın ne zaman değiştiğini görür. Ajan çalışırken sen de dosya düzenlersen yanlış uyarı verebilir. Küçük düzeltmelerde kayıt istemiyorsan kuralı ve hook'u kapsamına göre daralt (örneğin yalnızca belirli klasörler).
 
 ### `token_report.py` (Stop, async)
 - Transcript'teki gerçek kullanım sayaçlarını okur ve `reports/` altına üç dosya yazar:
@@ -56,3 +61,7 @@ Claude Code hook'ları için standart kütüphaneyle yazılmış Python 3 script
 - "Session decision" / "Oturum karari" satırını bulur ve tahmin ile gerçek çağrı sayısını `calibration.csv` dosyasında karşılaştırır.
 - Birimler: input 1, cache okuma 0.1, 5 dk cache yazma 1.25, 1 saat cache yazma 2, output 5.
 - Test komutlarını tanıyan desen `bash_step()` içinde. Kendi stack'ine göre genişletebilirsin.
+- **Sınırlar:**
+  - Raporlara her prompt'un ilk 160 karakteri yazılır. Raporları git dışında tut, paylaşmadan önce gözden geçir.
+  - Bir çağrıda birden fazla araç varsa çağrının maliyeti araçlar arasında eşit bölünür. Araç bazlı rakamlar yaklaşıktır, toplamlar doğrudur.
+  - Transcript biçimi ve fiyat katsayıları Claude Code'a göre. Başka bir harness'ta okuyucuyu ve katsayıları uyarla.

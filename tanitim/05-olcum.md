@@ -45,6 +45,8 @@ Bunun çalışması için araç değişiklikleri ayrı commit'lerle (`chore:`/`d
 | Önlenebilir yeniden keşfin toplam maliyetteki payı | - | ~%1-1.5 (harita sayesinde düşük) |
 | Değişiklik kaydı olmayan düzenleme istekleri | 50'de 14 | hook eklendi |
 
+**Dikkat: bu tablo çağrı başına.** Çağrı başına maliyetin düşmesi, iş başına maliyetin aynı oranda düştüğünü kanıtlamaz. Eskiden 10 çağrıda biten bir iş artık 16 çağrıda bitiyorsa kazanç kaybolur. Dönem karşılaştırması istek başına çağrı sayısını da hesaplıyor ama bu tabloda yer almıyor. Kendi ölçümünde **istek (iş) başına toplam birimi** de karşılaştır; asıl hedef bu. Ham ölçüm verisi proje kayıtlarına bağlı olduğu için klasörde paylaşılmadı.
+
 ## 5.4 Ölçüm alışkanlıkları
 
 - Bir araç değişikliğinden hemen sonra değil, **birkaç gerçek işten sonra** ölç.

@@ -45,7 +45,7 @@ Yanlış yazılmış kodun düzeltilmesi, bir dosya okumasından her zaman daha 
 ## 4.4 Onay kapıları
 
 ### 3 tasarım versiyonu
-Arayüz içeren her işte şu sıra izlenir:
+Yeni bir ekranda ya da büyük bir yeniden tasarımda şu sıra izlenir (renk, metin, boşluk gibi küçük düzeltmelerde değil):
 1. Veri ve akış kararları netleştirilir.
 2. Projenin tasarım kuralları kullanılarak **3 farklı versiyon** tek sayfada yan yana gösterilir.
 3. Kullanıcı birini seçer.

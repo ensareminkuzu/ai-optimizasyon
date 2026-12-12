@@ -20,6 +20,7 @@ SKIP_TOOLS = {"Edit", "MultiEdit", "Write", "NotebookEdit", "TodoWrite"}
 SKIP_KEYS = {"originalFile", "oldString", "newString", "structuredPatch", "filePath", "base64", "data"}
 OUT_DIR = Path(os.environ.get("AGENT_OUTPUT_DIR") or Path(__file__).resolve().parent / "outputs")
 KEEP_FILES = 20
+OWN_FILES = "[0-9]" * 8 + "-" + "[0-9]" * 6 + "-*.txt"  # only files save_full() wrote: YYYYMMDD-HHMMSS-<id>.txt
 HEAD_LINES, HEAD_CHARS = 40, 3000
 TAIL_LINES, TAIL_CHARS = 80, 6000
 
@@ -52,7 +53,7 @@ def save_full(data, resp):
     cmd = (data.get("tool_input") or {}).get("command", "")
     path.write_text(f"$ {cmd}\n--- stdout ---\n{resp.get('stdout') or ''}\n--- stderr ---\n{resp.get('stderr') or ''}\n",
                     encoding="utf-8", newline="\n")
-    for old in sorted(OUT_DIR.glob("*.txt"))[:-KEEP_FILES]:
+    for old in sorted(OUT_DIR.glob(OWN_FILES))[:-KEEP_FILES]:
         old.unlink(missing_ok=True)
     return path
 
