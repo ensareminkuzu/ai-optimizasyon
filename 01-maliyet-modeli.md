@@ -28,6 +28,8 @@ Measured in DBS: a fresh session has ~72k fixed load; opening ~66k units + writi
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Warm threshold (calls) | 29 | 17 | 13 | 8 | 6 |
 
+How N is set: the model estimates it from the request scope using the measured task sizes below; the hook only supplies context size and threshold M. `token_report.py` compares the estimate with the actual call count (`calibration.csv`). Scope affects the decision only indirectly: big outputs grow context (lower M), a cold cache drops M to 1, and ~40+ calls with independent parts triggers the split rule regardless of M.
+
 Measured task sizes (DBS): commit / small fix 3-10 calls, single-role browser test 3-14, small feature + test ~22, single-screen design 15-30, multi-screen redesign / multi-request 60-80.
 
 ## Tasinabilirlik notu
