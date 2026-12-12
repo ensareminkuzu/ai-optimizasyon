@@ -34,9 +34,15 @@ Ajan her çağrıda tüm konuşmayı yeniden okuyor. Bu yüzden asıl kaldıraç
 | Hook notlarının toplam maliyete eklediği | - | %0.05 |
 | Değişiklik yapıp kayıt düşmeyen istekler | 50'de 14 | hook ile kapandı |
 | Haritanın el ile denetlenme oranı | 22 düzenlemede 7 | her düzenlemede otomatik |
-| Arayüz işlerinde istek başına medyan maliyet | 659k | 154k |
+| Arayüz işlerinde iş başına medyan maliyet (9 → 14 iş) | 1.33M | 431k |
+| Arayüz işlerinde iş başına gerçek düzeltme isteği | 0.22 | 0.29 (fark rastlantı sınırında) |
+| Kontrollü deney: kısa, tek işlik oturumda koşu başına maliyet (eski → güncel düzen) | 230k | 231k (fark yok) |
 
-Son satır dışındaki rakamlar çağrı başına. İş başına sonuçlar ve sınırları için bkz. [05-olcum.md](05-olcum.md) 5.3.
+**Bu rakamlar nasıl okunmalı:**
+- İlk sekiz satır gerçek kullanımdan gelen bir gözlem; önce ve sonra farklı işler yapıldı.
+- Son satır aynı işlerin iki düzenle tekrarlandığı kontrollü bir deney.
+- Kurallar kısa, tek işlik oturumlarda tasarruf sağlamadı ve kaliteyi bozmadı. Gözlemdeki büyük kazanç büyük olasılıkla uzun oturumlarda bağlamın kısalmasından geliyor; bu henüz ayrı bir deneyle doğrulanmadı.
+- Ayrıntılar ve sınırlar: [05-olcum.md](05-olcum.md) 5.3.
 
 ## Hangi yöntem hangi altyapıyı ister?
 

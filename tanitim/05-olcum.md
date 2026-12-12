@@ -56,7 +56,7 @@ Dönem karşılaştırmasının iş başına sonuçları (tüm istekler, 136 ist
 
 İstek başına çağrı sayısı da düştüğü için iş başına kazanç çağrı başına kazançtan büyük. Ama bu tablo tüm iş türlerini karıştırıyor; sonraki isteklerin çoğu araç ayarı olduğu için işler küçülmüş de olabilir. Bu yüzden aynı iş türünde ayrıca ölçüldü.
 
-### Arayüz işleri (aynı iş türü, ~20 gerçek arayüz işinden sonra)
+### Arayüz işleri (aynı iş türü, 14 gerçek arayüz işinden sonra)
 
 Kurallardan önceki dönem ile son dönem (harita denetimi ve değişiklik kaydı hook'larından sonra) karşılaştırması:
 
@@ -68,7 +68,58 @@ Kurallardan önceki dönem ile son dönem (harita denetimi ve değişiklik kayd�
 | İstek başına medyan birim | 659k | 154k (-%77) |
 
 - Cache yazma payı arttı (%15.6 → %25.8), çünkü oturumlar daha sık bölündü. Yine de net kazanç.
-- İş büyüklükleri dönemler arasında farklı, bu yüzden en güvenli rakam çağrı başına olan (-%44). İş başına düşüş (-%77) yön olarak doğru ama kesin oran değil.
+- İş büyüklükleri dönemler arasında farklı, bu yüzden en güvenli rakam çağrı başına olan (-%44).
+
+### Arayüz işlerinde iş başına maliyet ve kalite
+
+İstek başına rakamlar bir işin birden fazla istekten oluştuğunu hesaba katmıyor. Bu yüzden istekler elle işlere ayrıldı: bir teslim (yaklaşık bir değişiklik kaydı) = bir iş. İşe ait bağlam sıkıştırma devamları, onaylar ve giriş kontrolleri de işe dahil edildi.
+
+Kaliteyi ölçmek için kullanıcının düzeltme istekleri elle işaretlendi:
+- **Gerçek düzeltme:** Kullanıcı, ajanın daha önce teslim ettiği işte bir hata ya da karşılanmamış bir istek bildiriyor ("istediğim gibi olmadı", "ilk açılışta kaydırma çıkmasın").
+- **Zevk düzeltmesi:** Kullanıcı teslim edilen sonucu beğenmiyor ("bu yazıyı beğenmedim kaldır").
+
+| Metrik (arayüz işleri) | Önce (9 iş, 24 istek, 457 çağrı) | Sonra (14 iş, 33 istek, 396 çağrı) |
+| --- | --- | --- |
+| İş başına çağrı (medyan) | 54 | 26 (-%52) |
+| İş başına birim (medyan) | 1.33M | 431k (-%68) |
+| İş başına birim (ortalama) | 1.74M | 577k (-%67) |
+| İş başına gerçek düzeltme | 0.22 (2) | 0.29 (4) |
+| Zevk düzeltmesi | 2 | 1 |
+| Test çalıştırılan iş / son testi geçen | 6/9, 6/6 | 10/13, 10/10 |
+
+- Bu gözlemsel karşılaştırmada iş başına maliyet yaklaşık üçte iki düştü. Ama bunun ne kadarının kurallardan, ne kadarının işlerin küçülmesinden geldiği bu ölçümle ayrılamıyor. Aşağıdaki kontrollü deney, kısa ve tek işlik oturumlarda tasarruf görmedi.
+- Kalitede ölçülebilir bir değişiklik yok. 2'ye karşı 4 gerçek düzeltme bu örneklemde rastlantı sınırında: iki katından küçük bir fark bu kadar az işle ayırt edilemez. Yani "kalite düşmedi" değil, "kalite düşüşü görülmedi" demek doğru.
+- Önceki "~20 iş" sayısı fazlaydı. Elle sayınca 14 iş (33 istek) çıktı.
+- **Bu kontrollü bir deney değil, gözlemsel bir karşılaştırma.** Önce ve sonra farklı işler yapıldı. Önceki işler daha büyük yeniden tasarımlardı (yeni tasarım dili), sonrakiler daha hedefli ekranlar.
+- Düzeltmeleri anahtar kelimeyle bulan bir kural, elle işaretlenen 8 düzeltmenin 7'sini buldu ama 2 yanlış eşleşme verdi. Bu yüzden kural yalnızca aday göstermek için kullanılıp etiketler elle konmalı.
+
+### Kontrollü deney: kısa, tek işlik oturumlar
+
+Gözlemsel ölçümde önce ve sonra farklı işler yapıldığı için, aynı işler iki düzenle ayrıca yaptırıldı.
+
+**Düzenek:**
+- Aynı kod, aynı istek metni, aynı model. Her koşu yeni bir oturumda başladı ve koşu sırasında kullanıcı hiç yazmadı.
+- Yalnızca ajan düzeni farklıydı:
+  - **A (eski):** Kurallardan önceki kural dosyası ve harita; hook, arama ajanı ve skill kısıtlaması yok.
+  - **B (güncel):** Bu klasördeki yöntemlerin tamamı.
+- Her kol, uzak deposu olmayan ayrı bir kopyada çalıştı. Kopya her koşudan önce kod, veritabanı ve proje hafızasıyla birlikte sıfırlandı.
+- 2 gerçek iş × 2 kol × 2 koşu yapıldı ve kolların sırası dönüşümlü tutuldu.
+
+| İş | A: koşu başına birim | B: koşu başına birim | B'nin farkı |
+| --- | --- | --- | --- |
+| Üst paneli sabitleme (CSS) | 231k, 234k (ort. 233k) | 272k, 340k (ort. 306k) | +%31 |
+| Dekontu sayfada önizleme (controller, 4 görünüm, test) | 220k, 235k (ort. 228k) | 150k, 162k (ort. 156k) | -%32 |
+| İlk çağrıdaki bağlam (sabit yük) | 62k | 58k | -%6 |
+| Ortalama bağlam | 79-81k | 67-75k | -%10-15 |
+
+- **Maliyet:** Bu işlerde iki düzen başa baş (koşu başına ortalama 230k'ya karşı 231k). B üst panelde, sayfayı tarayıcıda kaydırarak kontrol ettiği için daha fazla harcadı; çağrı başına yine daha ucuzdu. Dekontta daha az dosya okuyup daha az çağrıda bitirdi.
+- **Kalite:** Sekiz koşunun hepsinde testler geçti. Üst panelde dört koşunun kodu birebir aynı çıktı. Dekontta dört çözüm de işlevsel olarak eşit.
+  - Kör bir puanlama yapıldı: doğruluk, güvenlik, test, kullanıcı deneyimi ve sadelik, her biri 0-2 puan. Tek değerlendirici vardı ve kollar puanlamadan sonra açıldı.
+  - İki çiftte de A 10 üzerinden yarım puan önde çıktı. A'nın daha uzun süren koşuları daha geniş testler (güvenlik testi, yönetici erişimi) ve ekran okuyucu metinleri yazdı.
+  - Fark küçük ve rastlantı sınırında, ama maliyet ile titizlik arasında bir takas olabileceğine işaret ediyor.
+- **Ne gösteriyor:** Kısa, tek işlik oturumlarda kurallar ölçülebilir bir tasarruf sağlamıyor, kaliteyi de bozmuyor.
+- **Ne göstermiyor:** Gözlemsel ölçümdeki büyük iş başına kazancın kaynağı büyük olasılıkla uzun oturumlarda bağlamın küçülmesi (253k → 116k). Bu deneyde bağlam 87k'yı hiç geçmedi, yani o durum test edilmedi. Uzun oturumlu bir deney yapılana kadar bu bir varsayım olarak kalıyor.
+- **Sınırlar:** 2 iş ve kol başına 2 koşu var. Bir koşuda, ajanın turu bittikten sonra kullanıcı mesajı gelmişti; ölçüme katılmadı. Değerlendirici, puanlama ölçütlerini yazmadan önce diff'leri görmüştü (hangisinin hangi kola ait olduğunu değil).
 
 ### İş türü sınıflandırmasına dikkat
 
@@ -80,5 +131,7 @@ Kurallardan önceki dönem ile son dönem (harita denetimi ve değişiklik kayd�
 - Yalnızca tahmin edilen etkiyi "ölçülmedi" diye işaretle. Örnek: "İngilizce talimat ~%25 daha az token (tahmin)".
 - Sabit yükü (yeni oturumun ilk çağrısındaki bağlam) her yeni eklentiden sonra kontrol et.
 - Tahmin ve gerçek çağrı sayısı tablosuna bakarak iş büyüklüğü tablosunu güncelle.
+- Gözlemsel bir kazancı genellemeden önce küçük bir kontrollü denemeyle sına: aynı kod, aynı istek, iki düzen, uzak deposu olmayan ayrı kopyalar. Sonucun hangi durumu kapsadığını da yaz (kısa ya da uzun oturum).
+- Tasarruf ölçerken bir kalite göstergesi de ölç (iş başına düzeltme isteği, teslimde test sonucu). Aksi halde tasarrufun kaliteden mi geldiği bilinmez.
 - Çağrı başına rakamların yanında **iş başına** rakamları da (istek başına çağrı, istek başına medyan birim) iş türüne göre raporla.
 - İş türüne göre rakamlara güvenmeden önce istekleri türleriyle listeleyip birkaçını gözle kontrol et. Anahtar kelimeyle sınıflandırma kolayca yanılır.
