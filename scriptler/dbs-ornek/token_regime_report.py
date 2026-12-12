@@ -20,11 +20,16 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+ARGS = [a for a in sys.argv[1:] if a != "--list"]
+LIST = "--list" in sys.argv[1:]  # print each prompt's regime, type and first words to check the classifier
+TDIR = ARGS[0] if ARGS else os.path.join(
     os.path.expanduser("~"), ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", ROOT))
 PATHS = ["AGENTS.md", "PROJECT_MAP.md", ".claude/settings.json", ".claude/agents", ".claude/token-usage"]
-META = re.compile(r"token|oturum|session|skill|agents\.md|project_map|hook|maliyet|cache|harita|map|cevir|çevir|translate|changelog|commit", re.I)
-UI = re.compile(r"tasar|sayfa|buton|versiyon|dashboard|panel|\bui\b|tema|palet|kenar|görün|renk|men[uü]|liste|form", re.I)
+# Bare "oturum"/"session"/"commit" dropped: they match UI prompts ("admin oturumunda", session briefs, "commit et").
+META = re.compile(r"token|oturum karar|yeni oturum|skill|agents\.md|project_map|hook|maliyet|cache|harita|\bmap\b|map-check|cevir|çevir|translate|changelog|rehber|ajan", re.I)
+GIT = re.compile(r"commit|push|merge|birle[sş]tir|yede[gğk]", re.I)
+BRIEF = re.compile(r"\(from the session that started this one\)", re.I)
+UI = re.compile(r"tasar(?!ruf)|sayfa|buton|versiyon|dashboard|panel|\bui\b|tema|palet|kenar|görün|renk|men[uü]|liste|form", re.I)
 HOOK_NOTES = ("UserPromptSubmit", "PostToolUse:Bash", "PostToolUse:Read")
 
 log = subprocess.run(["git", "-C", ROOT, "log", "--reverse", "--format=%cI|%h|%s", "--"] + PATHS,
@@ -76,14 +81,21 @@ for path in glob.glob(os.path.join(TDIR, "*.jsonl")):
                 continue
             if txt.startswith("This session is being continued"):
                 cat = "compact"
+            elif len(txt) < 150 and GIT.search(txt):
+                cat = "git"
             elif txt.startswith(("<task-notification", "<side-sessions-event")) or len(txt) < 40:
                 cat = last_cat  # short approval or event: same task type as before
             else:
-                cat = "meta" if META.search(txt) else ("ui" if UI.search(txt) else "other")
+                # Session briefs always cite AGENTS.md/PROJECT_MAP/CHANGELOG as workflow boilerplate, not as the topic.
+                skip = {"agents.md", "project_map", "changelog", "map"} if BRIEF.search(txt) else set()
+                m = len(set(x.lower() for x in META.findall(txt)) - skip)
+                u = len(set(x.lower() for x in UI.findall(txt)))
+                cat = "meta" if m and m >= u else ("ui" if u else "other")
             if cat != "compact":
                 last_cat = cat
             ts = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00"))
-            cur = {"reg": regime_of(ts), "cat": cat, "calls": 0, "units": 0.0, "ctx": [], "cw": 0.0, "out": 0.0}
+            cur = {"reg": regime_of(ts), "cat": cat, "calls": 0, "units": 0.0, "ctx": [], "cw": 0.0, "out": 0.0,
+                   "txt": re.sub(r"\s+", " ", txt)[:90]}
             prompts.append(cur)
             continue
         if t != "assistant" or cur is None:
@@ -144,3 +156,8 @@ def table(title, key):
 table("by regime", lambda p: p["reg"])
 table("by regime x task type", lambda p: f"{p['reg'].split(' ')[0]} {p['cat']}")
 table("by task type", lambda p: p["cat"])
+
+if LIST:
+    print("\n== prompts")
+    for p in prompts:
+        print(f"{p['reg'][:2]} {p['cat']:7} {p['calls']:3} {p['txt']}")

@@ -5,7 +5,7 @@ Kanitsiz kural sisirir: her kural bir olcumle eklenir ya da sonradan olculur; is
 ## Araclar (DBS)
 
 - `token_report.py` (Stop hook, async): reads the session transcript (real API usage counters, not estimates) and writes per-prompt report: step summary (understanding, reading, editing, test, browser, sub-agent, wrap-up, answer, compaction) and every API call with its tools. Also parses the "Oturum karari" line for an estimate-vs-actual table (`calibration.csv`). Reports are git-ignored (they contain prompt quotes).
-- `token_regime_report.py` (`composer token-regimes`): places every prompt into the "regime" active at its time (each commit that touched token rules/tooling), groups by rough task type, prints units/call, context/call, cache write and output share, calls/prompt, sub-agent model cost, and running cost of hook notes.
+- `token_regime_report.py` (`composer token-regimes`): places every prompt into the "regime" active at its time (each commit that touched token rules/tooling), groups by rough task type (meta / ui / git / other, scored by distinct keyword matches; `--list` prints each prompt's type), prints units/call, context/call, cache write and output share, calls/prompt, sub-agent model cost, and running cost of hook notes.
 
 ## Birim
 
