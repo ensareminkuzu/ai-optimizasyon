@@ -58,3 +58,11 @@
 - UI review: accessibility, form, focus, theme, content; output as `file:line` list.
 - Security audit: project trust boundaries, OWASP Top 10 checklist, prove-then-refute, report format.
 - All adapted from external sources under the adoption rule (`06-talimat-yonetimi.md`); source and skipped parts noted at file end.
+
+### Ask for an existing reference before generating design versions
+- Ne: Before producing the 3 design versions for a UI task, ask once whether a reference design, mockup or sibling project already exists.
+- Neden: In DBS (login redesign, 2026-12-13) two rounds of 3 hand-built canvas versions (~60 calls, ~100k context) were discarded when the user pointed to a finished login package in another repo and asked for a 1:1 port.
+- Nasil: Add the question to the first message of a design task (one line, next to the session decision); if a reference exists, port/adapt it instead of generating versions.
+- Kanit: Single observation (DBS login session); porting the reference took ~15 calls after the switch.
+- Bagimlilik: Genel
+- Durum: Deneme
