@@ -29,6 +29,14 @@ Project hook registration example: `sablonlar/settings.dbs-ornek.json` (uses `$C
 - Bagimlilik: Genel (scripts: Proje (DBS))
 - Durum: Deneme
 
+### Push sonrasi CI izleme (git'te post-push hook yok)
+- Ne: After a push to main, a detached watcher waits for the CI run of that commit and shows a desktop notification ("deploy edilebilir" / "build basarisiz").
+- Neden: Git has no post-push hook; without a signal the user deploys before CI finishes and pulls the old build. Polling from the agent's own turn costs a call per check.
+- Nasil: One script with three modes: foreground (`composer ship` = push + wait), `--detach`, `--hook` (Claude Code PostToolUse `Bash|PowerShell`: matches `git push` to main, skips tags/other branches and failed pushes, spawns the watcher detached, returns one `additionalContext` line). Uses `gh run list --commit <sha>`; Windows toast via PowerShell WinRT with MessageBox fallback. DBS: `scripts/watch_deploy.py`.
+- Kanit: matching tested on sample commands; watcher on a finished run: success, exit 0. Toast visibility not confirmed yet.
+- Bagimlilik: Claude Code (hook) + Genel (script, `gh`)
+- Durum: Deneme (2026-12-13)
+
 ## Tur baslangici tespiti
 
 `changelog_guard.py` and `rehber_guard.py` find the turn start as the timestamp of the last *human* prompt in the transcript (not tool results, meta or compact-summary rows), minus 2 s slack. A file counts as changed this turn if `git status` lists it and its mtime is after turn start. Files left uncommitted from before the session are thus ignored.
