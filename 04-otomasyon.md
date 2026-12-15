@@ -32,7 +32,7 @@ Project hook registration example: `sablonlar/settings.dbs-ornek.json` (uses `$C
 ### Push sonrasi CI izleme (git'te post-push hook yok)
 - Ne: After a push to main, a detached watcher waits for the CI run of that commit and shows a desktop notification ("deploy edilebilir" / "build basarisiz").
 - Neden: Git has no post-push hook; without a signal the user deploys before CI finishes and pulls the old build. Polling from the agent's own turn costs a call per check.
-- Nasil: One script with three modes: foreground (`composer ship` = push + wait), `--detach`, `--hook` (Claude Code PostToolUse `Bash|PowerShell`: matches `git push` to main, skips tags/other branches and failed pushes, spawns the watcher detached, returns one `additionalContext` line). Uses `gh run list --commit <sha>`; Windows toast via PowerShell WinRT with MessageBox fallback. DBS: `scripts/watch_deploy.py`.
+- Nasil: One script with three modes: foreground (`composer ship` = push + wait), `--detach`, `--hook` (Claude Code PostToolUse `Bash|PowerShell`: matches `git push` to main only at command position (not text inside sed/echo) and only in this repo (`git -C`, last `cd` before the push, `To <url>` vs origin), skips tags/other branches and failed pushes, spawns the watcher detached, returns one `additionalContext` line). Uses `gh run list --commit <sha>`; Windows toast via PowerShell WinRT with MessageBox fallback. DBS: `scripts/watch_deploy.py`.
 - Kanit: matching tested on sample commands; watcher on a finished run: success, exit 0. Toast visibility not confirmed yet.
 - Bagimlilik: Claude Code (hook) + Genel (script, `gh`)
 - Durum: Deneme (2026-12-13)
