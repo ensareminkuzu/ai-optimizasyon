@@ -87,5 +87,6 @@ R7 starts with the 2026-12-13 `chore:` commit adding `composer verify`, `compose
 - Re-run the regime report after several real tasks, not right after the change.
 - Note "olculmedi" in a guide item when the effect is only estimated.
 - Report per-task (median units/prompt, calls/prompt by task type) next to per-call numbers.
+- Experiment clones: in the setup script check `pwd` after every `cd` and stop on any failure; a failed clone left one script running in the real repo, overwrote an uncommitted file and committed the rest. If `git clone` fails on dubious ownership, clone from `git bundle create x.bundle HEAD main` instead of changing global config.
 - Check an observational saving with a small controlled run (same code, same prompt, both setups, fresh clones without a remote) before generalizing it; say which situation it covers (short vs long sessions).
 - Before trusting per-type numbers, list the prompts with their type (`--list`) and spot-check: first-match keyword rules misfile tasks (e.g. bare "oturum"/"commit", session-brief boilerplate naming AGENTS.md/CHANGELOG); score by distinct matches instead. In DBS this hid half of the UI prompts under "meta".
