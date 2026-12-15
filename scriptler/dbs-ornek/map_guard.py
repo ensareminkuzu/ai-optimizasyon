@@ -60,8 +60,7 @@ def main():
         more = f"\n  ... +{len(problems) - MAX_PROBLEMS} sorun daha (composer map-check)" if len(problems) > MAX_PROBLEMS else ""
         note = (f"[harita] {lines[0]}\n  " + "\n  ".join(shown) + more
                 + "\nIlgili modul blogunu guncelle (PROJECT_MAP.md bolum 9); is yarim kaldiysa sonda duzelt.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}},
-                         ensure_ascii=False))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}))
     except Exception:
         pass
 

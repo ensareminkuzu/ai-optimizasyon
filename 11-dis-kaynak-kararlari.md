@@ -29,3 +29,9 @@ Dis kaynaklardan (Anthropic dokumanlari, bloglar, skill/plugin depolari) birebir
 
 ### Hafiza eklentileri
 - Karar: Kismen alindi (yalniz fikir). Ayrinti: `10-vazgecilenler.md`.
+
+### fastsh (github.com/QwinkleTee/fastsh)
+- Tarih: 2026-12-15
+- Karar: Kismen alindi (yalniz fikir)
+- Alinan: "Structural digest instead of head/tail" -> failing-test digest (`04-otomasyon.md`, `scriptler/dbs-ornek/test_digest.py`).
+- Alinmayan ve nedeni: The exe/MCP server itself. Its gains (~150 ms shell spawn, pipe-hang cut, `run_batch`) are small next to context replay cost and are mostly covered by parallel tool calls + one-call helper scripts. Its installer writes global rules and a PreToolUse hook blocking Bash/PowerShell, which would bypass our Bash-matched hooks (output trim, deploy watch, token reports); its 3 `alwaysLoad` tools add schema tokens to every call. Repo was 9 days old with 8 releases and unsigned binaries.

@@ -87,7 +87,7 @@ def main():
         reason = (f"[changelog] Bu turda degisen dosyalar var ({sample}) ama CHANGELOG.md guncellenmedi. "
                   "Is bittiyse AGENTS.md formatinda en uste kayit ekle; is suruyorsa (kullanicidan cevap "
                   "bekleniyorsa) kayit eklemeden tek cumleyle bitir.")
-        print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+        print(json.dumps({"decision": "block", "reason": reason}))
     except Exception:
         pass
 

@@ -87,7 +87,7 @@ def main():
                     f"{limit}+ calls, a new session is cheaper: "
                     "apply AGENTS.md 'Session Decision'. Ignore this note if the prompt continues the current task.")
         out["hookSpecificOutput"] = {"hookEventName": "UserPromptSubmit", "additionalContext": note}
-        print(json.dumps(out, ensure_ascii=False))
+        print(json.dumps(out))
     except Exception:
         pass
 

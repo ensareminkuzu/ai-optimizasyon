@@ -87,7 +87,7 @@ def main():
                     f"{limit}+ cagri surecekse yeni oturum daha ucuz: "
                     "AGENTS.md 'Oturum Karari'nu uygula. Suren isin parcasiysa bu notu yok say.")
         out["hookSpecificOutput"] = {"hookEventName": "UserPromptSubmit", "additionalContext": note}
-        print(json.dumps(out, ensure_ascii=False))
+        print(json.dumps(out))
     except Exception:
         pass
 

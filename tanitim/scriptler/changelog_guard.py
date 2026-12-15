@@ -87,7 +87,7 @@ def main():
         reason = (f"[changelog] Files changed this turn ({sample}) but CHANGELOG.md was not updated. "
                   "If the work is done, add a top entry in the AGENTS.md format; if it is still waiting on "
                   "the user, end with one sentence and no entry.")
-        print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+        print(json.dumps({"decision": "block", "reason": reason}))
     except Exception:
         pass
 

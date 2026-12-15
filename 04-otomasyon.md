@@ -37,6 +37,22 @@ Project hook registration example: `sablonlar/settings.dbs-ornek.json` (uses `$C
 - Bagimlilik: Claude Code (hook) + Genel (script, `gh`)
 - Durum: Deneme (2026-12-13)
 
+### Hook JSON ciktisini ASCII escape ile yaz (Windows)
+- Ne: Hook scripts print their JSON with plain `json.dumps(obj)` (default `ensure_ascii=True`), never `ensure_ascii=False`.
+- Neden: On Windows, Python's stdout to a pipe uses the ANSI code page (cp1254 on Turkish systems). Any glyph outside it (`✓ ⨯ ▕ ➜` from test runners, emoji, CJK) raises UnicodeEncodeError; with the usual fail-open `except: pass` the hook exits silently, so the feature just stops working with no error. In DBS, `output_guard.py` never trimmed `php artisan test` output for this reason.
+- Nasil: Drop `ensure_ascii=False` from every hook `print(json.dumps(...))`; Claude Code decodes `\uXXXX` escapes. For scripts that print raw text to the console, call `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`. To test a fail-open hook, re-run it with the `except` re-raising.
+- Kanit: simulated PostToolUse input with test glyphs: before, empty output (UnicodeEncodeError on U+2595); after, valid JSON with the trimmed output. Fixed in all `scriptler/` and `tanitim/scriptler/` hooks (2026-12-15).
+- Bagimlilik: Genel (Windows + Python hooks)
+- Durum: Aktif
+
+### Basarisiz test ciktisini ozetle
+- Ne: When tests fail, show a digest of every failure (title, message, file:line + failing line, non-vendor frames, summary) instead of the last N lines.
+- Neden: Last-30-lines shows only the final failure; the agent spends extra calls reading the full output to find the others.
+- Nasil: `scriptler/dbs-ornek/test_digest.py` (parses Laravel Collision output; returns None if no FAILED blocks, so callers fall back to the tail). Used by `verify.py` on a failing test step and by `output_guard.py` as the head of a trimmed `artisan test` result. Idea from fastsh (see `11-dis-kaynak-kararlari.md`).
+- Kanit: probe with 3 failing tests: all 3 shown in ~17 lines vs 66 raw lines. Call savings olculmedi.
+- Bagimlilik: Proje (DBS; parser is Collision-specific, idea is Genel)
+- Durum: Deneme (2026-12-15)
+
 ## Tur baslangici tespiti
 
 `changelog_guard.py` and `rehber_guard.py` find the turn start as the timestamp of the last *human* prompt in the transcript (not tool results, meta or compact-summary rows), minus 2 s slack. A file counts as changed this turn if `git status` lists it and its mtime is after turn start. Files left uncommitted from before the session are thus ignored.

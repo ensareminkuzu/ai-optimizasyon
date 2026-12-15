@@ -93,15 +93,14 @@ def main():
         if tool == "Bash" and tokens > int(os.environ.get("AGENT_OUTPUT_TRIM", "4000")):
             out = trim_bash(data, tokens)
             if out:
-                print(json.dumps(out, ensure_ascii=False))
+                print(json.dumps(out))
                 return
         if tokens <= int(os.environ.get("AGENT_OUTPUT_WARN", "4000")):
             return
         short = tool.replace("mcp__Claude_Browser__", "Browser.").replace("mcp__", "")
         note = (f"[output] {short} returned ~{tokens // 1000}k tokens; it is re-read on every later call. "
                 "Next time trim: tail/head, rg -n + line range, summary; broad reads -> Explore sub-agent.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}},
-                         ensure_ascii=False))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}))
     except Exception:
         pass
 

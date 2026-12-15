@@ -93,15 +93,14 @@ def main():
         if tool == "Bash" and tokens > int(os.environ.get("DBS_OUTPUT_TRIM", "4000")):
             out = trim_bash(data, tokens)
             if out:
-                print(json.dumps(out, ensure_ascii=False))
+                print(json.dumps(out))
                 return
         if tokens <= int(os.environ.get("DBS_OUTPUT_WARN", "4000")):
             return
         short = tool.replace("mcp__Claude_Browser__", "Browser.").replace("mcp__", "")
         note = (f"[cikti] {short} ~{tokens // 1000}k token dondu; her sonraki cagrida yeniden okunur. "
                 "Sonrakilerde kis: tail/head, rg -n + satir araligi, ozet; genis okuma -> Explore alt ajani.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}},
-                         ensure_ascii=False))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}))
     except Exception:
         pass
 

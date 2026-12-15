@@ -109,7 +109,7 @@ def main():
                   f"({GUIDE.as_posix()}) guncellenmedi. Tekrar kullanilabilir bir ders varsa README'deki madde "
                   "formatiyla ilgili bolume ekle (dis kaynak ise once kullaniciyla karara bagla); yoksa "
                   "ya da is suruyorsa tek cumleyle belirtip bitir.")
-        print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+        print(json.dumps({"decision": "block", "reason": reason}))
     except Exception:
         pass
 
