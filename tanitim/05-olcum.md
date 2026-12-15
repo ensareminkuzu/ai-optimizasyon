@@ -118,8 +118,36 @@ Gözlemsel ölçümde önce ve sonra farklı işler yapıldığı için, aynı i
   - İki çiftte de A 10 üzerinden yarım puan önde çıktı. A'nın daha uzun süren koşuları daha geniş testler (güvenlik testi, yönetici erişimi) ve ekran okuyucu metinleri yazdı.
   - Fark küçük ve rastlantı sınırında, ama maliyet ile titizlik arasında bir takas olabileceğine işaret ediyor.
 - **Ne gösteriyor:** Kısa, tek işlik oturumlarda kurallar ölçülebilir bir tasarruf sağlamıyor, kaliteyi de bozmuyor.
-- **Ne göstermiyor:** Gözlemsel ölçümdeki büyük iş başına kazancın kaynağı büyük olasılıkla uzun oturumlarda bağlamın küçülmesi (253k → 116k). Bu deneyde bağlam 87k'yı hiç geçmedi, yani o durum test edilmedi. Uzun oturumlu bir deney yapılana kadar bu bir varsayım olarak kalıyor.
+- **Ne göstermiyor:** Gözlemsel ölçümdeki büyük iş başına kazancın kaynağı büyük olasılıkla uzun oturumlarda bağlamın küçülmesi (253k → 116k). Bu deneyde bağlam 87k'yı hiç geçmedi, yani o durum test edilmedi. Aşağıdaki uzun oturum deneyi bunu sınadı: tasarruf bağlamla birlikte yalnızca biraz artıyor (4 istekte yaklaşık %10).
 - **Sınırlar:** 2 iş ve kol başına 2 koşu var. Bir koşuda, ajanın turu bittikten sonra kullanıcı mesajı gelmişti; ölçüme katılmadı. Değerlendirici, puanlama ölçütlerini yazmadan önce diff'leri görmüştü (hangisinin hangi kola ait olduğunu değil).
+
+### Kontrollü deney: uzun oturum
+
+Kısa deney tasarruf göstermeyince, kazancın uzun oturumlardan gelip gelmediği ayrıca denendi.
+
+**Düzenek:**
+- Aynı kod, aynı model. Aynı 4 istek sırayla, her kolda tek bir oturuma gönderildi; araya başka mesaj girmedi.
+- **A (eski):** Kurallardan önceki kural dosyası ve harita; hook, arama ajanı ve skill kısıtlaması yok. **B (güncel):** Bu klasördeki yöntemlerin tamamı.
+- İşler: canlı aramada rapor bağlantıları, başlıktaki kayıt sayısı, aidat matrisinin dar ekranda taşması, tüm sekmeli formlarda ortak hata yönetimi ve pencere kapanınca odağın geri dönmesi.
+- Her isteğin değişikliği iki kolda da commit edildi; A'nın ayrı commit turu da maliyete katıldı.
+- 4. istekte B'nin oturum kuralı devreye girdi (~45 çağrı tahmini, eşik 21) ve B işi yeni bir oturuma devretti. B'nin 4. isteği yalnızca yeni oturumdan sayıldı; karar ve devir notu turları (100,6k) ayrıca gösteriliyor.
+
+| İstek | A: çağrı / birim | B: çağrı / birim | B'nin farkı | En büyük bağlam A / B |
+| --- | --- | --- | --- | --- |
+| 1 Rapor bağlantıları | 24 / 463,0k | 27 / 386,9k | -%16 | - |
+| 2 Kayıt sayısı | 14 / 269,7k | 18 / 262,6k | -%3 | 135k / 107k (2. istekten sonra) |
+| 3 Aidat matrisi | 22 / 494,3k | 23 / 392,4k | -%21 | 169k / 131k |
+| 4 Sekmeli formlar (B: yeni oturum) | 47 / 1465,5k | 61 / 1367,2k | -%6,7 | 254k / 173k (ilk çağrı 60k) |
+| Toplam | 107 / 2692,5k | 129 / 2409,1k | -%10,5 | |
+| Karar ve devir turlarıyla | | +5 / +100,6k | -%6,8 | |
+
+- **Maliyet:** B her istekte daha ucuzdu, toplamda %10,5 (devir turlarıyla %6,8). B daha çok çağrı yaptı ama bağlamı küçük kaldığı için her çağrısı daha ucuzdu.
+- **Oturum devri:** Kural yazıldığı gibi çalıştı: eşik notu, karar satırı, devir notu, 60k ile başlayan yeni oturum. Ama büyük işte yeni oturumun bağlamı yeniden 173k'ya çıktı ve A'nın 47 çağrısına karşı 61 çağrı yaptı. Bu yüzden 4. istekte kazanç yalnızca ~%7, karar ve devir turları sayılınca ~%0. Devir, ancak kalan iş bıraktığı bağlamdan çok daha küçükse kazandırıyor.
+- **Ek yük:** B, tarayıcı kontrolleri arka planda sürerken turunu bitirdiği için changelog hook'u her istekte bir ek çağrıya (~10-14k) yol açtı.
+- **Kalite:** İki kopyada da testler geçti. Kör puanlamada (aynı ölçüt, tek değerlendirici, kollar puanlamadan sonra açıldı) dört çiftin hepsi berabere çıktı: 9-9, 10-10, 10-10, 9-9. Aidat matrisindeki CSS düzeltmesi iki kolda birebir aynıydı.
+  - 4. istekte yaklaşımlar farklıydı: B hatalı sekmeyi sunucuda da açıyor (ilk görüntü doğru, JavaScript'siz de çalışıyor) ama her ekran için alan listesi tutuyor. A tek bir JavaScript sözleşmesi kurdu (liste yok, sertifika filtrelerini de kapsıyor) ama sunucu tarafını ve JavaScript'siz yolu kaldırdı. İkisi de istenen ölçütlerin hepsini karşıladı.
+- **Ne gösteriyor:** Kurallar uzun oturumlarda da tasarruf sağlıyor ama mütevazı ölçüde (4 istekte ~%10; kısa oturumlarda ~%0) ve kaliteyi değiştirmiyor. Tasarruf bağlam büyüdükçe yalnızca biraz artıyor. Gözlemsel ölçümdeki büyük iş başına düşüş kuralların tek başına sonucu değil; büyük kısmı büyük olasılıkla işlerin küçülmesinden geliyor.
+- **Sınırlar:** Kol başına tek koşu (fark rastlantı sınırında), tek değerlendirici. Sonraki diff'ler öncekilerin devamı olarak tanınabildiği için 1. istekten sonra körlük zayıftı. 4. istek sıcak önbellekle gönderildi; soğuk önbellek kuralı, arama ajanı ve test özeti hiç devreye girmedi.
 
 ### İş türü sınıflandırmasına dikkat
 

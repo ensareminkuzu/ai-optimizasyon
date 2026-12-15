@@ -74,8 +74,28 @@ Each arm ran in its own clone without a remote (push impossible), reset between 
 
 - **Cost:** about even on these tasks (mean 230k vs 231k per run). B's extra on the top bar was browser verification (it scrolled the page; A did not); per call B was still cheaper (11-12k vs 14-17k). On the receipt task B read less and finished in fewer calls.
 - **Quality:** all 8 runs pass the suite (46 tests). The 4 top-bar runs produced byte-identical code. The 4 receipt runs are functionally equal; a blind rubric (correctness, security, tests, UX/a11y, simplicity; 0-2 each, one rater, key opened after scoring) gave A +0.5/10 in both pairs: A's longer runs wrote broader tests (security regression, admin access) and screen-reader text. Small, within noise, but a possible cost/thoroughness trade-off.
-- **What it shows:** on short, fresh, single-task sessions the rules give no measurable saving and do not hurt quality. The large observational per-task saving is most likely from long sessions (context 253k -> 116k), which this experiment did not exercise (context never above 87k). That remains unproven until a long-session experiment is run.
+- **What it shows:** on short, fresh, single-task sessions the rules give no measurable saving and do not hurt quality. The large observational per-task saving is most likely from long sessions (context 253k -> 116k), which this experiment did not exercise (context never above 87k). The long-session experiment below tested it: the saving grows only weakly (about -10% over 4 prompts).
 - **Limits:** 2 tasks, 2 runs per arm; one run had a user message after the agent's turn (excluded); the user-level guide hook ran in both arms; rater had seen the diffs before writing the rubric (not the key).
+
+## Kontrollu deney: uzun oturum (DBS, 2026-12-15)
+
+Same code (`ca40dee`), same model (Opus 5.5), same 4 prompts sent in order into one session per arm, no other user input. A = pre-rules `AGENTS.md`/map, no hooks, no Explore, no skill limits; B = current R7 setup (hooks, session rule, helpers). Clones without remotes; every prompt's change committed in both arms (A by a separate commit turn, counted; B inside its turn). Tasks: live-search report links, live header counts, dues matrix overflow at 360/390/768 px, shared tab error handling across all tabbed forms plus dialog focus return. At prompt 4 B's session rule fired (~45 calls vs threshold 21) and B handed off to a fresh session; B's prompt 4 counts only the new session, the decision/brief turns (100.6k) are shown separately.
+
+| Prompt | A: calls / units | B: calls / units | B vs A | Context (max) A / B |
+|---|---|---|---|---|
+| 1 report links | 24 / 463.0k | 27 / 386.9k | -16% | - |
+| 2 header counts | 14 / 269.7k | 18 / 262.6k | -3% | 135k / 107k (after p2) |
+| 3 dues matrix | 22 / 494.3k | 23 / 392.4k | -21% | 169k / 131k |
+| 4 tabbed forms (B: new session) | 47 / 1465.5k | 61 / 1367.2k | -6.7% | 254k / 173k (first call 60k, mean 129k) |
+| Total | 107 / 2692.5k | 129 / 2409.1k | -10.5% | |
+| Total incl. B decision/brief turns | | +5 / +100.6k | -6.8% | |
+
+- **Cost:** B was cheaper on every prompt, -10.5% overall (-6.8% with the handoff decision turns). B made more calls (129 vs 107) but each was cheaper because its context stayed smaller.
+- **Handoff:** the session rule worked as written (threshold note, decision line, brief, fresh session from 60k). But the new session's context grew back to 173k during the large task and it made 61 calls vs A's 47, so prompt 4 saved only ~7%, and ~0% once the decision/brief turns are counted. The split pays off only when the remaining work is much smaller than the context it drops.
+- **Overhead:** B's changelog Stop hook cost one extra call (~10-14k) per prompt, because B ended its turns while background browser checks were still running and the hook fired before the entry was written.
+- **Quality:** both clones pass the suite (A 69, B 71 passed, 4 skipped). Blind rubric (correctness, security, tests, UX/a11y, simplicity; 0-2 each, one rater, key opened after scoring) gave every pair a tie: 9/9, 10/10, 10/10, 9/9. Prompt 3's CSS fix was byte-identical. Prompt 4 differed in approach: B rendered the error tab on the server plus JS (correct first paint, works without JS, but per-screen field lists); A used one JS contract (no lists, also covered certificate filter tabs, but dropped the server-side tab and the no-JS path). Both met all acceptance criteria in the diff and tests.
+- **What it shows:** the rules save cost in long sessions too, but only modestly (~10% over 4 prompts, vs ~0% in short sessions), and quality is unchanged. The saving grows only weakly with context; the observational 253k -> 116k per-task saving is not reproduced by the rules alone and most of it likely came from smaller tasks.
+- **Limits:** one run per arm (within noise), one rater, and later diffs were recognizable as continuations of earlier ones, so blindness after prompt 1 was weak. Prompt 4 was sent with warm caches, so the cold-cache rule did not fire; Explore and `test_digest` did not fire either. Data: `D:/Sandbox/dbs-deney-results/` (log, blind diffs, scores, key).
 
 
 
